@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Порчемёт 3000</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0d0710;
+    --bg-1:#170e1e;
+    --gold:#c9a227;
+    --gold-bright:#e8c95a;
+    --sick-green:#5c7a3d;
+    --sick-green-bright:#8fae57;
+    --ink:#eee6d8;
+    --ink-dim:#a89a8a;
+    --line:rgba(201,162,39,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, #241531 0%, var(--bg-0) 55%),
+      var(--bg-0);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+    overflow-x:hidden;
+  }
+  .card{
+    width:100%;
+    max-width:480px;
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:40px 32px 32px;
+    position:relative;
+    box-shadow:0 0 0 1px rgba(0,0,0,0.4), 0 40px 80px -20px rgba(0,0,0,0.7);
+  }
+  .card::before{
+    content:'';
+    position:absolute;
+    inset:8px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    pointer-events:none;
+  }
+  .eyebrow{
+    text-align:center;
+    font-size:11px;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 6px;
+  }
+  h1{
+    font-family:'Cinzel Decorative',serif;
+    font-weight:900;
+    font-size:clamp(28px,6vw,38px);
+    text-align:center;
+    margin:0 0 4px;
+    color:var(--gold-bright);
+    text-shadow:0 0 24px rgba(232,201,90,0.25);
+  }
+  .subtitle{
+    text-align:center;
+    font-size:14px;
+    color:var(--ink-dim);
+    margin:0 0 28px;
+    line-height:1.5;
+  }
+  label{
+    display:block;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:8px;
+  }
+  input[type=text]{
+    width:100%;
+    background:#0f0913;
+    border:1px solid var(--line);
+    border-radius:2px;
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    font-size:16px;
+    padding:13px 14px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input[type=text]::placeholder{color:#5a4f5f;}
+  input[type=text]:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(201,162,39,0.15);
+  }
+  button{
+    width:100%;
+    margin-top:18px;
+    background:linear-gradient(180deg,#2a1e33,#170e1e);
+    border:1px solid var(--gold);
+    color:var(--gold-bright);
+    font-family:'Cinzel Decorative',serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:0.06em;
+    padding:15px 20px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:transform .12s, box-shadow .2s, background .2s;
+    position:relative;
+    overflow:hidden;
+  }
+  button:hover{
+    box-shadow:0 0 20px rgba(232,201,90,0.35);
+  }
+  button:active{transform:scale(0.98);}
+  button.casting{
+    color:transparent;
+    pointer-events:none;
+  }
+  .spinner{
+    display:none;
+    position:absolute;
+    left:50%;top:50%;
+    width:20px;height:20px;
+    margin:-10px 0 0 -10px;
+    border:2px solid rgba(232,201,90,0.25);
+    border-top-color:var(--gold-bright);
+    border-radius:50%;
+  }
+  button.casting .spinner{
+    display:block;
+    animation:spin .6s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .result{
+    margin-top:24px;
+    padding:20px;
+    border:1px solid var(--sick-green);
+    border-radius:2px;
+    background:rgba(92,122,61,0.08);
+    display:none;
+  }
+  .result.show{display:block;animation:reveal .35s ease-out;}
+  @keyframes reveal{
+    from{opacity:0;transform:translateY(6px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+  .result-target{
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--sick-green-bright);
+    margin:0 0 8px;
+  }
+  .result-text{
+    margin:0;
+    font-size:15px;
+    line-height:1.6;
+    color:var(--ink);
+  }
+  .result-eta{
+    margin:12px 0 0;
+    font-size:13px;
+    color:var(--ink-dim);
+  }
+  .result-eta b{color:var(--gold-bright);font-weight:700;}
+
+  .counter{
+    text-align:center;
+    margin-top:24px;
+    font-size:12px;
+    color:var(--ink-dim);
+    letter-spacing:0.04em;
+  }
+  .counter b{color:var(--gold);font-weight:700;}
+
+  .disclaimer{
+    text-align:center;
+    margin-top:20px;
+    font-size:11px;
+    color:#5a4f5f;
+    line-height:1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .result.show{animation:none;}
+    .spinner{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <p class="eyebrow">Тёмный ритуал уровня «бытовой»</p>
+  <h1>Порчемёт 3000</h1>
+  <p class="subtitle">Наведи порчу на понос. Без регистрации, без раскаяния.</p>
+
+  <label for="target">На кого наводим</label>
+  <input type="text" id="target" placeholder="Имя жертвы (например: Вадим из бухгалтерии)" maxlength="60" autocomplete="off">
+
+  <button id="castBtn" onclick="cast()">
+    <span class="btn-label">Наслать порчу</span>
+    <span class="spinner"></span>
+  </button>
+
+  <div class="result" id="result">
+    <p class="result-target" id="resultTarget"></p>
+    <p class="result-text" id="resultText"></p>
+    <p class="result-eta" id="resultEta"></p>
+  </div>
+
+  <p class="counter">Порч наслано сегодня: <b id="counter">666</b></p>
+  <p class="disclaimer">Шуточный сайт. Порча не работает. Настоящая диарея вызывается едой, а не магией.</p>
+</div>
+
+<script>
+  const phrases = [
+    "Пусть {name} почувствует внезапный зов кишечника прямо посреди важного созвона.",
+    "Отныне ближайший туалет будет казаться {name} землёй обетованной.",
+    "Желудок {name} объявляет забастовку с немедленным вступлением в силу.",
+    "Пусть {name} узнает цену вопроса «а точно ли это была свежая шаурма».",
+    "Кишечник {name} переходит в режим турбо без предупреждения.",
+    "Пусть {name} трижды за день вспомнит, где находится ближайший туалет — и один раз слишком поздно.",
+    "Урчание в животе {name} теперь слышно соседям.",
+    "Пусть {name} отменит все планы на вечер по независящим от него причинам."
+  ];
+  const etas = [
+    "через 20 минут",
+    "сегодня после обеда",
+    "во время следующей важной встречи",
+    "как только выйдет из дома",
+    "ровно в момент, когда очередь дойдёт до него",
+    "через 3-7 рабочих дней (порча тоже соблюдает дедлайны)"
+  ];
+
+  let count = 666;
+  const btn = document.getElementById('castBtn');
+  const input = document.getElementById('target');
+  const result = document.getElementById('result');
+  const resultTarget = document.getElementById('resultTarget');
+  const resultText = document.getElementById('resultText');
+  const resultEta = document.getElementById('resultEta');
+  const counterEl = document.getElementById('counter');
+
+  function cast(){
+    const raw = input.value.trim();
+    const name = raw.length ? raw : 'неизвестная жертва';
+
+    if(btn.classList.contains('casting')) return;
+    btn.classList.add('casting');
+    result.classList.remove('show');
+
+    setTimeout(() => {
+      btn.classList.remove('casting');
+
+      const phrase = phrases[Math.floor(Math.random()*phrases.length)].replace('{name}', name);
+      const eta = etas[Math.floor(Math.random()*etas.length)];
+
+      resultTarget.textContent = 'Цель: ' + name;
+      resultText.textContent = phrase;
+      resultEta.innerHTML = 'Ожидаемое время срабатывания: <b>' + eta + '</b>';
+
+      result.classList.add('show');
+
+      count += 1;
+      counterEl.textContent = count;
+    }, 900);
+  }
+
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') cast();
+  });
+</script>
+
+</body>
+</html>
